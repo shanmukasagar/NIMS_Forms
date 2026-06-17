@@ -4,30 +4,62 @@ const jwt = require('jsonwebtoken');
 const secretKey = process.env.SECRET_KEY;
 
 const createToken = async (email, selectedRole = "", userName) => {
-    return jwt.sign({ email: email , name : userName, selectedRole : selectedRole}, secretKey, { expiresIn: '1h' });
-}
-
-// Middleware to verify the token
-const verifyToken = (req, res, next) => {
-    const token = req.cookies ? req.cookies.token : undefined;  // Get the token from cookies
-    try{
-        if (!token) {
-            return res.status(403).json({ error: 'Token Error' });
+    return jwt.sign({ email:email,  name: userName,selectedRole: selectedRole},
+        secretKey,
+        {
+            expiresIn: '1h'
         }
-        jwt.verify(token, secretKey, (err, decoded) => {  // Verify the token
-            if (err) {
-                console.log("Invalid Token");
-                return res.status(403).json({ error: 'Token Error' });
-            }
-            req.user = decoded;  // Attach decoded data to the request object
-            next();  // Move to the next middleware or route handler
+    );
+};
+
+// VERIFY TOKEN
+const verifyToken = (req, res, next) => {
+    const token = req.cookies?.token;
+
+    try {
+        if (!token) {
+            return res.status(401).json({
+                error: "Unauthorized - No Token"
+            });
+        }
+        const decoded = jwt.verify(token, secretKey);
+        req.user = decoded;
+        next();
+
+    } catch (error) {
+        console.log("JWT Error:", error.message);
+        return res.status(403).json({
+            error: "Invalid Token"
         });
-    }
-    catch(error) {
-        console.log("Error occured", error.message);
-        return res.status(500).json("Internal server error");
     }
 };
 
+// ROLE AUTHORIZATION
+const authorizeRoles = (...allowedRoles) => {
 
-module.exports = {createToken, verifyToken};
+    return (req, res, next) => {
+
+        try {
+            // const userRole = req.user.role;
+            const userRole = req.user.selectedRole;
+
+            if (!allowedRoles.includes(userRole)) {
+                return res.status(403).json({
+                    error: "Access Denied"
+                });
+            }
+
+            next();
+
+        } catch (error) {
+
+            console.log(error.message);
+
+            return res.status(500).json({
+                error: "Internal Server Error"
+            });
+        }
+    };
+};
+
+module.exports = { createToken,verifyToken,authorizeRoles};

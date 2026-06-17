@@ -17,12 +17,12 @@ const DeleteUser = () => {
 
     const handleConfirmDelete = async () => {
         try {
-            const res = await axiosInstance.get("/api/user/delete", {
+            const res = await axiosInstance.delete("/api/user/delete", {
                 params : { emp_code : Number(empCode)}
             });
             alert(res.data);
         } catch (err) {
-            alert(err.response?.data || 'Delete failed');
+            alert(err.response?.data?.error || 'Delete failed');
         } finally {
             setOpenConfirm(false);
             setEmpCode('');

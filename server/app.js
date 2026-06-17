@@ -1,4 +1,5 @@
 const express = require('express');
+const helmet = require('helmet');
 const cors = require('cors');
 require('dotenv').config();
 const cookieParser = require('cookie-parser');
@@ -14,6 +15,34 @@ const ISRCRoute = require("./routes/ISRCRoute");
 const mailRoute = require('./routes/MailRoute');
 
 const app = express();
+app.disable('x-powered-by');
+
+app.use(helmet());
+app.use((req, res, next) => {
+
+    res.setHeader("X-Frame-Options", "DENY");
+
+    res.setHeader("X-Content-Type-Options", "nosniff");
+
+    res.setHeader(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()"
+    );
+
+    res.setHeader(
+        "Cache-Control",
+        "no-store, no-cache, must-revalidate, private"
+    );
+
+    res.setHeader(
+        "Pragma",
+        "no-cache"
+    );
+
+    next();
+
+});
+
 
 // Middleware
 app.use(cookieParser());

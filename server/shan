@@ -1,0 +1,640 @@
+    1  sudo userdel -r tsclient
+    2  ls /home
+    3  reboot
+    4  su vi /etc/password
+    5  su vi /etc/passwd
+    6  sudo vi /etc/passwd
+    7  exit
+    8  hostnamectl set-hostname edu-test-mern
+    9  sudo vi /etc/netplan/00-installer-config.yaml
+   10  reboot
+   11  exit
+   12  passwd
+   13  sudo su
+   14  exit
+   15  cd ..
+   16  ls
+   17  cd ..
+   18  ls
+   19  cd etc
+   20  vi hostname
+   21  sudo su
+   22  sudo apt update && sudo apt upgrade -y    
+   23  sudo apt install -y wget curl git vim nano unzip tar htop net-tools lsof zip build-essential software-properties-common ca-certificates gnupg lsb-release 
+   24  sudo apt install -y gcc g++ make cmake pkg-config
+   25  curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+   26  sudo apt install -y nodejs
+   27  node -v
+   28  npm -v
+   29  sudo apt install -y git
+   30  git config --global user.name "shanmukasagar"
+   31  git config --global user.email shanmukasagar2021@gmail.com
+   32  git config --global user.email "shanmukasagar2021@gmail.com"
+   33  cls
+   34  clear
+   35  git config --global user.email
+   36  git -v
+   37  sudo mkdir Research_Deployment_Forms
+   38  cd Research_Deployment_Forms
+   39  sudo mkdir client
+   40  sudo mkdir server
+   41  cd ..
+   42  sudo rm -rf /home/admin/Research_Deployment_Forms
+   43  cd Research_Deployment_Forms/client
+   44  npm install
+   45  cd Research_Deployment_Forms/server
+   46  cd ..
+   47  cd server
+   48  npm install
+   49  clear
+   50  sudo apt update
+   51  sudo apt install nginx -y
+   52  sudo systemctl start nginx
+   53  sudo systemctl enable nginx
+   54  systemctl status nginx
+   55  sudo nano /etc/nginx/sites-available/default
+   56  cd Research_Deployment_Forms/client
+   57  npm run build
+   58  sudo systemctl reload nginx
+   59  sudo systemctl status nginx
+   60  sudo nginx -t
+   61  clear
+   62  sudo systemctl status mongod
+   63  sudo apt update
+   64  sudo apt upgrade -y
+   65  sudo apt install postgresql postgresql-contrib -y
+   66  sudo systemctl status postgresql
+   67  clear
+   68  sudo apt --fix-broken install
+   69  sudo apt clean
+   70  sudo apt update --fix-missing
+   71  sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+   72  wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+   73  sudo apt update
+   74  sudo apt install postgresql postgresql-contrib -y
+   75  sudo systemctl status postgresql
+   76  clear
+   77  sudo systemctl start postgresql
+   78  psql
+   79  clear
+   80  psql --version
+   81  mongod --version
+   82  sudo apt update && sudo apt upgrade -y
+   83  sudo nano /etc/apt/sources.list
+   84  sudo rm -f /etc/apt/sources.list.d/pgdg.list
+   85  . /etc/os-release
+   86  echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+   87  sudo install -d /usr/share/postgresql-common/pgdg
+   88  sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc --fail https://www.postgresql.org/media/keys/ACCC4CF8.asc
+   89  sudo apt update
+   90  sudo apt-get install -y gnupg curl
+   91  clear
+   92  curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc |   sudo gpg -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
+   93  clear
+   94  curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc |   sudo gpg -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
+   95  sudo apt-get update
+   96  curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc |   sudo gpg -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
+   97  clear
+   98  mongod -v
+   99  mongo -v
+  100  mongosh
+  101  mongod --version
+  102  mongosh --versio
+  103  mongosh --version
+  104  sudo apt-get install --reinstall ca-certificates
+  105  sudo update-ca-certificates
+  106  sudo apt-get install gnupg curl -y
+  107  curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc |   sudo gpg -o /usr/share/keyrings/mongodb-server-8.0.gpg --dearmor
+  108  clear
+  109  echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-8.0.list
+  110  sudo apt-get update
+  111  clear
+  112  sudo systemctl stop mongod
+  113  sudo apt-get purge -y mongodb-org* mongodb*
+  114  sudo apt-get autoremove -y
+  115  sudo apt-get clean
+  116  sudo rm -rf /var/log/mongodb
+  117  sudo rm -rf /var/lib/mongodb
+  118  sudo rm -f /etc/apt/sources.list.d/mongodb-org-*.list
+  119  sudo rm -f /usr/share/keyrings/mongodb-server-*.gpg
+  120  mongod --version
+  121  sudo apt-get update
+  122  clear
+  123  wget -qO - https://www.mongodb.org/static/pgp/server-6.0.asc | sudo apt-key add -
+  124  wget -qO - https://www.mongodb.org/static/pgp/server-6.0.asc | gpg --dearmor | sudo tee /usr/share/keyrings/mongodb-archive-keyring.gpg >/dev/null
+  125  echo "deb [ arch=amd64, signed-by=/usr/share/keyrings/mongodb-archive-keyring.gpg ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/6.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-6.0.list
+  126  sudo apt-get update
+  127  sudo apt-get install -y mongodb-org
+  128  sudo sed -i 's|http://archive.ubuntu.com|https://archive.ubuntu.com|g' /etc/apt/sources.list
+  129  sudo sed -i 's|http://security.ubuntu.com|https://security.ubuntu.com|g' /etc/apt/sources.list
+  130  sudo apt-get update
+  131  sudo sed -i 's|archive.ubuntu.com|mirror.cloudflare.com/ubuntu|g' /etc/apt/sources.list
+  132  sudo sed -i 's|security.ubuntu.com|mirror.cloudflare.com/ubuntu|g' /etc/apt/sources.list
+  133  sudo apt-get update
+  134  clear
+  135  sudo systemctl stop mongod
+  136  sudo apt-get purge mongodb-org* -y
+  137  sudo apt-get autoremove -y
+  138  sudo rm -r /var/log/mongodb
+  139  sudo rm -r /var/lib/mongodb
+  140  sudo rm /etc/apt/sources.list.d/mongodb-org-*.list
+  141  mongod --version
+  142  sudo apt-get update
+  143  clear
+  144  sudo apt-get install -y gnupg curl --allow-unauthenticated
+  145  curl -fsSL https://www.mongodb.org/static/pgp/server-8.0.asc | sudo gpg --dearmor -o /usr/share/keyrings/mongodb-server-8.0.gpg
+  146  echo "deb [ signed-by=/usr/share/keyrings/mongodb-server-8.0.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/8.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-8.0.list
+  147  sudo apt-get update -o Dir::Etc::sourcelist="sources.list.d/mongodb-org-8.0.list" -o Dir::Etc::sourceparts="-" -o APT::Get::List-Cleanup="0"
+  148  sudo apt-get install -y mongodb-org
+  149  sudo systemctl start mongod
+  150  sudo systemctl status mongod
+  151  mongosh --version
+  152  sudo systemctl enable mongod
+  153  sudo nano /etc/mongod.conf
+  154  sudo systemctl restart mongod
+  155  clear
+  156  mongosh
+  157  clear
+  158  sudo nano /etc/mongod.conf
+  159  sudo systemctl restart mongod
+  160  mongosh
+  161  sudo nano /etc/mongod.conf
+  162  sudo systemctl restart mongod
+  163  mongosh -u myAdmin -p --authenticationDatabase admin
+  164  clear
+  165  mongosh
+  166  sudo nano /etc/mongod.conf
+  167  mongosh
+  168  mongod --port 27017 --dbpath "C:\data\db" --bind_ip_all
+  169  mongosh
+  170  mongod --auth --port 27017 --dbpath "C:\data\db" --bind_ip_all
+  171  clear
+  172  mongosh -u admin -p admin@123 --authenticationDatabase admin 
+  173  clear
+  174  sudo apt update
+  175  curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /usr/share/keyrings/postgresql-archive-keyring.gpg
+  176  echo "deb [signed-by=/usr/share/keyrings/postgresql-archive-keyring.gpg] https://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+  177  clear
+  178  sudo apt update
+  179  sudo apt install postgresql-17 postgresql-client-17 -y
+  180  sudo systemctl start postgresql
+  181  sudo systemctl enable postgresql
+  182  sudo systemctl status postgresql
+  183  psql --version
+  184  clear
+  185  sudo -i -u postgres
+  186  clear
+  187  posgresql --version
+  188  psql --version
+  189  psql
+  190  sudo -i -u postgres
+  191  sudo nano /etc/postgresql/17/main/postgresql.conf
+  192  sudo nano /etc/postgresql/17/main/pg_hba.conf
+  193  sudo systemctl restart postgresql
+  194  sudo systemctl status postgresql
+  195  clear
+  196  clear
+  197  clear
+  198  cd Research_Deployment_Forms/server
+  199  npm run dev
+  200  clear
+  201  clear
+  202  cd Research_Deployment_Forms
+  203  cd client
+  204  npm run build
+  205  sudo systemctl reload nginx
+  206  sudo systemctl status nginx
+  207  sudo nginx -t
+  208  sudo nano /etc/nginx/sites-available/default
+  209  sudo systemctl reload nginx
+  210  sudo systemctl status nginx
+  211  sudo nginx -t
+  212  clear
+  213  sudo tail -n 50 /var/log/nginx/error.log
+  214  clear
+  215  sudo chmod o+x /home/admin
+  216  sudo chmod -R o+r /home/admin/Research_Deployment_Forms/client/build
+  217  curl -I http://10.10.175.59
+  218  cd ..
+  219  mongosh
+  220  clear
+  221  cd Research_Deployment_Forms/server
+  222  cls
+  223  clear
+  224  npm run dev
+  225  node app.js
+  226  cls
+  227  clear
+  228  npm run dev
+  229  clear
+  230  npm run dev
+  231  clear
+  232  npm run dev
+  233  clear
+  234  npm run dev
+  235  clear
+  236  sudo systemctl restart mongod
+  237  sudo systemctl status mongod
+  238  npm run dev
+  239  clear
+  240  sudo nano /etc/mongod.conf
+  241  clear
+  242  npm run dev
+  243  clear
+  244  sudo -u postgres psql
+  245  psql -h localhost -p 5432 -U nimsuser -d research_forms
+  246  clear
+  247  cd Research_Deployment_Forms/server
+  248  npm run dev
+  249  clear
+  250  npm run dev
+  251  clear
+  252  npm run dev
+  253  rm -rf node_modules/puppeteer/
+  254  clear
+  255  npm install puppeteer@18.0.5 --force
+  256  ls node_modules/puppeteer/.local-chromium/
+  257  clear
+  258  npm run dev
+  259  sudo apt update
+  260  sudo apt install -y chromium-browser
+  261  clear
+  262  sudo apt install -y chromium
+  263  clear
+  264  cd ..
+  265  wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+  266  sudo apt install -y ./google-chrome-stable_current_amd64.deb
+  267  which google-chrome
+  268  cd Research_Deployment_Forms/server
+  269  clear
+  270  npm run dev
+  271  cls
+  272  clear
+  273  cd Student_LifeCycle_Management
+  274  mkdir server
+  275  cd server
+  276  npm install
+  277  clear
+  278  cd Student_LifeCycle_Management
+  279  cd server
+  280  npm install
+  281  cls
+  282  clear
+  283  cd Student_LifeCycle_Management
+  284  cd client
+  285  npm install
+  286  clear
+  287  ping -c 4 google.com
+  288  curl -I https://www.google.com
+  289  cd Student_LifeCycle_Management
+  290  cd server
+  291  clear
+  292  npm install
+  293  cls
+  294  clear
+  295  cd ..
+  296  clear
+  297  rm -rf Student_LifeCycle_Management
+  298  cd Student_LifeCycle_Management
+  299  cd client
+  300  npm install
+  301  clear
+  302  curl -I https://www.google.com
+  303  ping -c 4 8.8.8.8
+  304  cd Student_LifeCycle_Management
+  305  cd server
+  306  clear
+  307  npm install
+  308  clear
+  309  npm run dev
+  310  clear
+  311  sudo nano /etc/nginx/sites-available/default
+  312  cd Research_forms
+  313  cd Research_Deployment_Forms
+  314  cd client
+  315  npm run start
+  316  clear
+  317  cd ..
+  318  cd Student_LifeCycle_Management
+  319  cd client
+  320  npm run start
+  321  clear
+  322  npm run start
+  323  clear
+  324  cd server
+  325  npm run dev
+  326  cd ..
+  327  cd Student_LifeCycle_Management/server
+  328  npm run dev
+  329  sudo lsof -i :9229
+  330  kill -9 1865908
+  331  clear
+  332  npm run dev
+  333  clear
+  334  sudo systemctl status nginx
+  335  sudo systemctl reload nginx
+  336  sudo systemctl start nginx
+  337  sudo nginx -t
+  338  sudo -i -u postgres
+  339  clear
+  340  ping -c 4 google.com
+  341  cd Student_LifeCycle_Management
+  342  cd client
+  343  npm install
+  344  clear
+  345  npm start
+  346  sudo nano /etc/nginx/sites-available/default
+  347  npm run build
+  348  sudo nano /etc/nginx/sites-available/default
+  349  clear
+  350  npm run start
+  351  clear
+  352  cd Student_LifeCycle_Management
+  353  cd client
+  354  clear
+  355  npm run start
+  356  clear
+  357  cd Student_LifeCycle_Management/server
+  358  clear
+  359  npm run dev
+  360  sudo lsof -i :9229
+  361  kill -9 1887073
+  362  clear
+  363  npm run dev
+  364  clear
+  365  cd Student_LifeCycle_Management
+  366  cd client
+  367  clear
+  368  npm run start
+  369  clear
+  370  npm run start
+  371  sudo lsof -i :3000
+  372  sudo kill -9 1889140
+  373  clear
+  374  npm run start
+  375  clear
+  376  cd Student_LifeCycle_Management/server
+  377  npm run dev
+  378  sudo lsof -i :9229
+  379  kill -9 1889277
+  380  clear
+  381  npm run dev
+  382  clear
+  383  clear
+  384  sudo nano /etc/nginx/sites-available/default
+  385  clear
+  386  cd Student_LifeCycle_Management
+  387  cd client
+  388  clear
+  389  npm run start
+  390  clear
+  391  npm run start
+  392  clear
+  393  sudo kill -9 9229
+  394  sudo lsof -i :9229
+  395  sudo kill -9 1890245
+  396  clear
+  397  cd Student_LifeCycle_Management/server
+  398  clear
+  399  npm run dev
+  400  clear
+  401  curl http://127.0.0.1:4000/api/user/login
+  402  curl http://127.0.0.1api/user/login
+  403  curl http://127.0.0.1/api/user/login
+  404  sudo nano /etc/nginx/sites-available/default
+  405  clear
+  406  sudo nano /etc/nginx/sites-available/default
+  407  sudo systemctl reload nginx
+  408  sudo systemctl status nginx
+  409  clear
+  410  sudo systemctl reload nginx
+  411  clear
+  412  sudo lsof -i :3000
+  413  sudo kill -9 1890160
+  414  clear
+  415  npm run start
+  416  clear
+  417  cd Student_LifeCycle_Management/client
+  418  clear
+  419  npm run start
+  420  npm run build
+  421  clear
+  422  npm run build
+  423  clear
+  424  npm run start
+  425  npm run build
+  426  npm run start
+  427  clear
+  428  cd Student_LifeCycle_Management/server
+  429  npm run dev
+  430  clear
+  431  sudo lsof -i :9229
+  432  sudo kill -9 1918633
+  433  clear
+  434  npm run dev
+  435  clear
+  436  cd Student_LifeCycle_Management/client
+  437  clear
+  438  npm run start
+  439  sudo lsof -i :3000
+  440  sudo kill -9 1918501
+  441  clear
+  442  npm run start
+  443  clear
+  444  npm run build
+  445  sudo systemctl reload nginx
+  446  sudo lsof -i :3000
+  447  npm run start
+  448  sudo systemctl restart nginx
+  449  clear
+  450  npm run start
+  451  clear
+  452  cd Student_LifeCycle_Management
+  453  cd client
+  454  clear
+  455  npm run start
+  456  clear
+  457  cd Student_LifeCycle_Management/server
+  458  clear
+  459  npm run dev
+  460  sudo lsof -i :9229
+  461  sudo kill -9 1894780
+  462  clear
+  463  npm run dev
+  464  clear
+  465  clear
+  466  cd Student_LifeCycle_Management
+  467  cd server
+  468  clear
+  469  npm run dev
+  470  clear
+  471  cd Student_LifeCycle_Management
+  472  cd client
+  473  npm run start
+  474  clear
+  475  npm run start
+  476  clear
+  477  cd Student_LifeCycle_Management/server
+  478  npm run dev
+  479  sudo lsof -i :9229
+  480  sudo kill -9 1923912
+  481  clear
+  482  npm run dev
+  483  cler
+  484  clear
+  485  cd Student_LifeCycle_Management
+  486  cd server
+  487  clear
+  488  npm run dev
+  489  sudo lsof -i :9229
+  490  sudo lsof -i :1952035
+  491  clear
+  492  npm run dev
+  493  clear
+  494  sudo lsof -i :9229
+  495  sudo kill -9 1952035
+  496  clear
+  497  npm run dev
+  498  clear
+  499  npm install puppeteer
+  500  node -e "console.log(require('puppeteer').executablePath())"
+  501  cd Student_LifeCycle_Management
+  502  cd client
+  503  clear
+  504  npm run start
+  505  clear
+  506  sudo lsof -i :3000
+  507  sudo kill -9 1951898
+  508  clear
+  509  npm run start
+  510  clear
+  511  npm run start
+  512  cd Student_LifeCycle_Management/client
+  513  clear
+  514  npm run start
+  515  sudo lsof -i :3000
+  516  sudo kill -9 1954199
+  517  clear
+  518  npm run start
+  519  clear
+  520  cd Student_LifeCycle_Management/server
+  521  npm install -g pm2
+  522  sudo npm install -g pm2
+  523  clear
+  524  npm run dev
+  525  sudo lsof -i :9229
+  526  sudo kill -9 1954485
+  527  npm run dev
+  528  clear
+  529  cd ..
+  530  cd Research_Deployment_Forms
+  531  cd server
+  532  npm run dev
+  533  cd ..
+  534  cd Student_LifeCycle_Management
+  535  cd server
+  536  npm run dev
+  537  clear
+  538  mongo
+  539  mongod
+  540  mongosh
+  541  mongosh -u NIMSUser -p Nimstech@1234 --authenticationDatabase admin
+  542  mongosh -u admin -p Password@123 --authenticationDatabase admin
+  543  clear
+  544  cd server
+  545  npm install
+  546  cls
+  547  clear
+  548  node app.js
+  549  clear
+  550  node app.js
+  551  clear
+  552  node app.js
+  553  clear
+  554  node app.js
+  555  clear
+  556  node app.js
+  557  clear
+  558  cd server
+  559  clear
+  560  node app.js
+  561  cd server
+  562  node app.js
+  563  clear
+  564  cd Student_LifeCycle_Management/server
+  565  clear
+  566  npm run dev
+  567  sudo lsof -i :9229
+  568  sudo kill -9 1961789
+  569  clear
+  570  npm run dev
+  571  clear
+  572  cd Student_LifeCycle_Management
+  573  cd client
+  574  clear
+  575  npm run start
+  576  clear
+  577  mongosh
+  578  sudo nano /etc/mongod.conf
+  579  mongosh
+  580  clear
+  581  sudo systemctl restart mongod
+  582  mongosh
+  583  mongosh -u admin -p "Password@123" --authenticationDatabase admin
+  584  mongosh -u admin -p "Nimstech@1234" --authenticationDatabase admin
+  585  clear
+  586  mongosh
+  587  sudo nano /etc/mongod.conf
+  588  sudo systemctl restart mongod
+  589  mongosh -u admin -p "Password@123" --authenticationDatabase admin
+  590  sudo nano /etc/mongod.conf
+  591  sudo systemctl restart mongod
+  592  clear
+  593  mongosh -u admin -p Password@123 --authenticationDatabase admin
+  594  mongosh -u NIMSUser -p Nimstech@1234 --authenticationDatabase admin
+  595  clear
+  596  cd Student_LifeCycle_Management/client
+  597  clear
+  598  npm run start
+  599  clear
+  600  sudo lsof -i :3000
+  601  sudo kill -9 2054885
+  602  clear
+  603  npm run start
+  604  clear
+  605  cd Student_LifeCycle_Management
+  606  cd server
+  607  npm run dev
+  608  clear
+  609  sudo lsof -i :9229
+  610  sudo kill -9 2055380
+  611  npm run dev
+  612  clear
+  613  cd Student_LifeCycle_Management/server
+  614  npm run dev
+  615  sudo lsof -i :9229
+  616  sudo kill -9 2060371
+  617  clear
+  618  npm run dev
+  619  clear
+  620  cd Student_LifeCycle_Management
+  621  cd client
+  622  npm run start       
+  623  clear
+  624  clear
+  625  cd Research_Deployment_Forms
+  626  mongosh
+  627  clear
+  628  mongosh -u admin -p "Password@123" --authenticationDatabase admin
+  629  clear
+  630  psql
+  631  clear
+  632  psql
+  633  sudo -u postgres psql
+  634  ls
+  635  sudo -u postgres psql
+  636  ls
+  637  cd server/
+  638  ls
+  639  pm2 start app.js
+  640  history

@@ -1,6 +1,7 @@
+
 const express = require('express');
 const router = express.Router();
-const {verifyToken} = require("../config/VerifyToken");
+const {verifyToken,authorizeRoles} = require("../config/VerifyToken");
 
 const multer = require('multer');
 const path = require('path');
@@ -21,9 +22,11 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-router.post("/add", verifyToken, upload.any(), addClinical);
+const clinicalRoles = ["Principal Investigator", "Co-Investigator", "Principal/CoInvestigator", "Admin", "Super Admin"];
 
-router.get("/list", verifyToken, clinicalList);
-router.get("/projects", verifyToken, getProjects);
+router.post("/add", verifyToken, authorizeRoles(...clinicalRoles), upload.any(), addClinical);
+
+router.get("/list", verifyToken, authorizeRoles(...clinicalRoles), clinicalList);
+router.get("/projects", verifyToken, authorizeRoles(...clinicalRoles), getProjects);
 
 module.exports = router;

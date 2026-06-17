@@ -69,6 +69,20 @@ const getProjectsService = async (email, type, role) => {
                         }
                     }
                 },
+                  //added 
+                {
+  $lookup: {
+    from: "Reviewers",
+    localField: "project_ref",
+    foreignField: "project_ref",
+    as: "review_data"
+  }
+},
+{
+  $addFields: {
+    comments: { $ifNull: [{ $arrayElemAt: ["$review_data.comments", 0] }, "No comments"] }
+  },
+},
                 {
                     $project: {
                         pdf_versions: 0 // remove the extra joined field
@@ -118,70 +132,98 @@ const getProjectsService = async (email, type, role) => {
     }
 };
 
+const getClinicalProjectData = async (project_ref, userEmail,  userRole) => {
 
-//Get overall project data
-const getClinicalProjectData = async (project_ref) => {
     const client = await pool.connect();
     try {
-        // Step 1: Get form ID using project_ref
-        const formRes = await client.query(
-            `SELECT id, email FROM forms WHERE project_ref = $1`, 
-            [project_ref]
-        );
-        if (formRes.rows.length === 0) throw new Error("Form not found");
+        let formRes;
+        if(userRole === "Principal/CoInvestigator") {
+            formRes = await client.query(
+                ` SELECT id, email FROM forms WHERE project_ref = $1  AND email = $2`,
+                [project_ref, userEmail]
+            );
+        } else {
+            formRes = await client.query(
+                ` SELECT id, email FROM forms WHERE project_ref = $1`,
+                [project_ref]
+            );
+        }
 
+        if(formRes.rows.length === 0) {
+            throw new Error("Form not found or unauthorized");
+        }
         const formId = formRes.rows[0].id;
         const email = formRes.rows[0].email;
 
-        // Step 2: Fetch related data using form_id
-        const [admin, investigators, participants, benefits, payment, storage, additional, checklist, investigatorCountRes, fundingRes, researchRes, 
-            methodologyRes, consentRes, declarationRes] =
-            await Promise.all([
-                client.query(`SELECT * FROM clinical_administration WHERE form_id = $1`, [formId]),
-                client.query(`SELECT * FROM clinical_investigators WHERE form_id = $1`, [formId]),
-                client.query(`SELECT * FROM clinical_participants WHERE form_id = $1`, [formId]),
-                client.query(`SELECT * FROM clinical_benefits_and_risks WHERE form_id = $1`, [formId]),
-                client.query(`SELECT * FROM clinical_payment_compensation WHERE form_id = $1`, [formId]),
-                client.query(`SELECT * FROM clinical_storage_confidentiality WHERE form_id = $1`, [formId]),
-                client.query(`SELECT * FROM clinical_additional_info WHERE form_id = $1`, [formId]),
-                client.query(`SELECT * FROM clinical_checklist_items WHERE form_id = $1`, [formId]),
-                client.query("SELECT * FROM clinical_investigators_counts WHERE form_id = $1", [formId]),
-                client.query("SELECT * FROM clinical_funding_details WHERE form_id = $1", [formId]),
-                client.query("SELECT * FROM clinical_research_overview WHERE form_id = $1", [formId]),
-                client.query("SELECT * FROM clinical_methodology WHERE form_id = $1", [formId]),
-                client.query("SELECT * FROM clinical_consent_details WHERE form_id = $1", [formId]),
-                client.query("SELECT * FROM clinical_declarations WHERE form_id = $1", [formId]),
-            ]);
-        
+        const [
+            admin, investigators,  participants, benefits, payment,storage,additional,checklist,
+            investigatorCountRes, fundingRes,researchRes,  methodologyRes, consentRes, declarationRes
+        ] = await Promise.all([
+            client.query(`SELECT * FROM clinical_administration WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_investigators WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_participants WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_benefits_and_risks WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_payment_compensation WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_storage_confidentiality WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_additional_info WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_checklist_items WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_investigators_counts WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_funding_details WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_research_overview WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_methodology WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_consent_details WHERE form_id = $1`, [formId]),
+            client.query(`SELECT * FROM clinical_declarations WHERE form_id = $1`, [formId])
+
+        ]);
+
         let fundingDetails;
         let frontendFormatted;
-        if (fundingRes.rows.length > 0) {
+
+        if(fundingRes.rows.length > 0) {
+
             const source = fundingRes.rows[0].funding_source;
 
-            if (source === "Self-funding") {
+            if(source === "Self-funding") {
                 fundingDetails = await client.query(
-                    "SELECT * FROM clinical_self_funding WHERE form_id = $1",
+                    `SELECT * FROM clinical_self_funding WHERE form_id = $1`,
                     [formId]
-                    );
+                );
+
                 const rawRow = fundingDetails.rows[0] || null;
-                frontendFormatted = convertToFrontendKeys(rawRow, "clinical_self_funding");
-            } else if (source === "Institutional funding" || source === "Funding agency") {
+                frontendFormatted = convertToFrontendKeys(
+                    rawRow,
+                    "clinical_self_funding"
+                );
+
+            } else if(
+                source === "Institutional funding"
+                || source === "Funding agency"
+            ) {
+
                 fundingDetails = await client.query(
-                    "SELECT * FROM clinical_funding_studies WHERE form_id = $1",
+                    `SELECT * FROM clinical_funding_studies WHERE form_id = $1`,
                     [formId]
-                    );
+                );
+
                 const rawRow = fundingDetails.rows[0] || null;
-                frontendFormatted = convertToFrontendKeys(rawRow, "clinical_funding_studies");
-            } else if (source === "Pharmaceutical Industry sponsored") {
-                    fundingDetails = await client.query(
-                    "SELECT * FROM clinical_industry_funding WHERE form_id = $1",
-                    [formId]
-                    );
+                frontendFormatted = convertToFrontendKeys(
+                    rawRow,
+                    "clinical_funding_studies"
+                );
+
+            } else if(source === "Pharmaceutical Industry sponsored") {
+
+                fundingDetails = await client.query(
+                    `SELECT * FROM clinical_industry_funding WHERE form_id = $1`, [formId]
+    );
+
                 const rawRow = fundingDetails.rows[0] || null;
-                frontendFormatted = convertToFrontendKeys(rawRow, "clinical_industry_funding");
+                frontendFormatted = convertToFrontendKeys(
+                    rawRow,
+                    "clinical_industry_funding"
+                );
             }
         }
-
         return {
             administration: admin.rows[0],
             researchers: investigators.rows,
@@ -197,13 +239,17 @@ const getClinicalProjectData = async (project_ref) => {
             methodologyData: methodologyRes.rows[0] || {},
             consentData: consentRes.rows[0] || {},
             declaration: declarationRes.rows[0] || {},
-            fundingDetails : frontendFormatted || {}
+            fundingDetails: frontendFormatted || {}
         };
-    } catch (err) {
-        console.error("Error fetching clinical project data:", err.message);
+    } catch(err) {
+        console.error(
+            "Error fetching clinical project data:",
+            err.message
+        );
         throw err;
     } finally {
         client.release();
+
     }
 };
 
@@ -349,6 +395,7 @@ const approveHODService = async (token, tableName) => {
         }
 
         const piEmail = principal_investigator.rows[0]?.gmail;
+
         if (!piEmail) throw new Error("Principal Investigator email not found");
 
         // 3. Get project_ref from forms table

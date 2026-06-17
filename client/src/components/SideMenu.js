@@ -56,24 +56,50 @@ const Sidebar = ({selectedRole, selectedForm}) => {
         { id: 'ISRC Committee Member', label: 'ISRC Committee Member', path: '/isrc/commitee/member' },
       ]
     },
+    // {
+    //   id: 'Assign ISRC Reviewers',
+    //   label: 'Assign ISRC Reviewers',
+    //   hasSubMenu: false,
+    //   role: ["ISRC Member Secretary"],
+    //   subItems: [
+    //     { id: 'Assign ISRC Reviewers', label: 'Assign ISRC Reviewers', path: '/isrc/chair/assignreviewers' },
+    //   ]
+    // },
+    // {
+    //   id: 'ISRC Secretary Decision',
+    //   label: 'ISRC Secretary Decision',
+    //   hasSubMenu: false,
+    //   role: ["ISRC Member Secretary"],
+    //   subItems: [
+    //     { id: 'ISRC Secretary Decision', label: 'ISRC Secretary Decision', path: '/isrc/chair/decision' },
+    //   ]
+    // },
+    {
+  id: 'Assign ISRC Reviewers',
+  label: 'Assign ISRC Reviewers',
+  hasSubMenu: false,
+  role: ["ISRC Member Secretary", "ISRC Committee Chair"],
+  subItems: [
     {
       id: 'Assign ISRC Reviewers',
       label: 'Assign ISRC Reviewers',
-      hasSubMenu: false,
-      role: ["ISRC Member Secretary"],
-      subItems: [
-        { id: 'Assign ISRC Reviewers', label: 'Assign ISRC Reviewers', path: '/isrc/chair/assignreviewers' },
-      ]
+      path: '/isrc/chair/assignreviewers'
     },
+  ]
+},
+{
+  id: 'ISRC Secretary Decision',
+  label: 'ISRC Secretary Decision',
+  hasSubMenu: false,
+  role: ["ISRC Member Secretary", "ISRC Committee Chair"],
+  subItems: [
     {
       id: 'ISRC Secretary Decision',
       label: 'ISRC Secretary Decision',
-      hasSubMenu: false,
-      role: ["ISRC Member Secretary"],
-      subItems: [
-        { id: 'ISRC Secretary Decision', label: 'ISRC Secretary Decision', path: '/isrc/chair/decision' },
-      ]
+      path: '/isrc/chair/decision'
     },
+  ]
+},
     {
       id: 'ISRC Chair Decision',
       label: 'ISRC Chair Decision',

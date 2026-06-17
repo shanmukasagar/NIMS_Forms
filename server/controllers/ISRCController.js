@@ -1,4 +1,5 @@
-const {reviewerComments, assignReviewers, getReviewedProjectsService, chairMemberComments} = require("../services/ISRCService");
+const {reviewerComments, assignReviewers, getReviewedProjectsService, chairMemberComments,getIsrcFormService,
+    saveIsrcFormService} = require("../services/ISRCService");
 
 //Get overall project data
 const ISRCReviewerController = async (req, res) => {
@@ -49,7 +50,7 @@ const getISRCProjectsController = async (req, res) => {
     }
 }
 
-//add comment to investigator projects
+//add comment to investigator projects 52
 const ISRCChairController = async (req, res) => {
     try{
         const data = req.body;
@@ -68,4 +69,49 @@ const ISRCChairController = async (req, res) => {
     }
 }
 
-module.exports = {ISRCReviewerController, assignReviewerController, getISRCProjectsController, ISRCChairController};
+// SAVE (POST) aaded 72 to 114
+const saveIsrcFormController = async (req, res) => {
+  try {
+    const { project_ref, sections } = req.body;
+
+    if (!project_ref) {
+      return res.status(400).json({
+        message: "project_ref is required"
+      });
+    }
+
+    const data = await saveIsrcFormService(project_ref, sections);
+
+    res.status(200).json({
+      message: "ISRC form saved successfully",
+      data
+    });
+
+  } catch (error) {
+    console.error("Error in controller:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+// GET (for prefill)
+const getIsrcFormController = async (req, res) => {
+  try {
+    const { project_ref } = req.query;
+
+    if (!project_ref) {
+      return res.status(400).json({
+        message: "project_ref is required"
+      });
+    }
+
+    const data = await getIsrcFormService(project_ref);
+
+    res.status(200).json(data || {});
+
+  } catch (error) {
+    console.error("Error fetching form:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+module.exports = {ISRCReviewerController, assignReviewerController, getISRCProjectsController, ISRCChairController, saveIsrcFormController, getIsrcFormController};

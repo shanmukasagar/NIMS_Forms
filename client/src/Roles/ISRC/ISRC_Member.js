@@ -14,6 +14,8 @@ import { Table, TableHead, TableRow, TableCell, TableBody } from '@mui/material'
 import { List, ListItem, Link } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { Visibility } from '@mui/icons-material';
+import ISRC_ReviewerReport from './ISRC_ReviewerReport'
+import EditNoteIcon from '@mui/icons-material/EditNote';
 
 const ISRC_Member = ({setSelectedForm, selectedRole}) => {
   const fetchOnce = useRef(false);
@@ -30,6 +32,11 @@ const ISRC_Member = ({setSelectedForm, selectedRole}) => {
 
   const [isVersionDialogOpen, setIsVersionDialogOpen] = useState(false);
   const [selectedProjectForVersions, setSelectedProjectForVersions] = useState(null);
+
+           //added reviewer
+  const [openForm, setOpenForm] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [prefilledData, setPrefilledData] = useState({});
 
   const commonTextStyle = { fontSize: "18px" };
 
@@ -154,6 +161,40 @@ const ISRC_Member = ({setSelectedForm, selectedRole}) => {
     fetchData();
   }, []);
 
+
+//added get form data
+  const handleOpenForm = async(item) => {
+  setSelectedProject(item);
+    try {
+  const res = await axiosInstance.get("/api/isrc/reviewerform", {
+      params: { project_ref: item.project_ref }
+     });
+     console.log("API DATA:", res.data);
+     setPrefilledData(res.data || {});
+    } catch (error) {
+     console.log("Error fetching form");
+   }
+
+   setOpenForm(true);
+ };
+ //added reviwerreport
+const handleReviewerSubmit = async (data) => {
+  try {
+  const payload = {
+    ...data,
+    project_ref: selectedProject?.project_ref
+  };
+
+  await axiosInstance.post("/api/isrc/reviewer_form", payload);
+    alert("Form submitted successfully ✅");
+
+    setOpenForm(false);
+
+  } catch (error) {
+    alert("Failed to submit form ❌");
+  }
+}
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: "25px" }}>
       <Typography sx={{ fontSize: "25px", fontWeight: 500 }}>Projects List</Typography>
@@ -166,7 +207,8 @@ const ISRC_Member = ({setSelectedForm, selectedRole}) => {
           <Grid item size={2}><Typography sx={commonTextStyle}>Investigator</Typography></Grid>
           <Grid item size={1}><Typography sx={commonTextStyle}>changes</Typography></Grid>
           <Grid item size={1}><Typography sx={commonTextStyle}>Status</Typography></Grid>
-          <Grid item size={2}><Typography sx={commonTextStyle}>View</Typography></Grid>
+          <Grid item size={1}><Typography sx={commonTextStyle}>View</Typography></Grid>
+          <Grid item size={1}><Typography sx={commonTextStyle}>Form</Typography></Grid>
           <Grid item size={1}><Typography sx={commonTextStyle}>Comment</Typography></Grid>
         </Grid>
 
@@ -183,10 +225,14 @@ const ISRC_Member = ({setSelectedForm, selectedRole}) => {
                   <CommentIcon sx={{ fontSize: 24, cursor: "pointer" }}  onClick={() => openProjectChanges(item)}/>
                 </Grid>
                 <Grid item size={1}><Typography sx={commonTextStyle}>{item.status || ""}</Typography></Grid>
-                <Grid item size={2} sx = {{display : "flex", gap : "25px", alignItems : "center"}}>
+                <Grid item size={1} sx = {{display : "flex", gap : "25px", alignItems : "center"}}>
                   <Visibility sx={{ fontSize: 24, cursor: "pointer" }} onClick={() => openPdfVersionDialog(item)} /> 
                   <PictureAsPdfIcon sx={{ fontSize: 24, cursor: "pointer", color: 'red' }}
                       onClick={() => window.open(`http://localhost:4000/${item.project_pdf}.pdf`, "_blank")} />
+                </Grid>
+                  <Grid item xs={1}><IconButton onClick={() => handleOpenForm(item)}>
+                  <EditNoteIcon color="primary" />
+                 </IconButton>
                 </Grid>
                 <Grid item size={1}>
                   <IconButton onClick={() => handleCommentClick(item)}>
@@ -223,7 +269,13 @@ const ISRC_Member = ({setSelectedForm, selectedRole}) => {
               funding_FormData : projectView?.fundingDetails
           }}/>
         )}
-
+<ISRC_ReviewerReport
+  open={openForm}
+  onClose={() => setOpenForm(false)}
+  onSubmit={handleReviewerSubmit}
+  projectData={selectedProject}
+  prefilledData={prefilledData}
+/>
         {/* Comment Dialog */}
         <Dialog open={commentDialogOpen} onClose={() => setCommentDialogOpen(false)} maxWidth="sm" fullWidth>
           <DialogTitle>Add Comment</DialogTitle>

@@ -9,9 +9,11 @@ import PreviewPopup from "../../Forms/Add_Clinical_Form/Clinical_Preview";
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import {useProject} from "../../components/ResearchContext";
 
+import EditNoteIcon from '@mui/icons-material/EditNote';
 import { List, ListItem, Link } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { Visibility } from '@mui/icons-material';
+import ISRC_ReviewerReport from "./ISRC_ReviewerReport";
 
 const ProjectReviewGrid = ({setSelectedForm}) => {
     const [selectedData, setSelectedData] = useState({});
@@ -23,6 +25,7 @@ const ProjectReviewGrid = ({setSelectedForm}) => {
     const [comment, setComment] = useState('');
     const [status, setStatus] = useState('');
     const [openPreview, setOpenPreview] = useState(false);
+     const [loadingForm, setLoadingForm] = useState(false);
     const fetchOnce = useRef(false);
     const navigate = useNavigate();
 
@@ -32,6 +35,11 @@ const ProjectReviewGrid = ({setSelectedForm}) => {
     const [isVersionDialogOpen, setIsVersionDialogOpen] = useState(false);
     const [selectedProjectForVersions, setSelectedProjectForVersions] = useState(null);
 
+      //Added isrc reviewer report
+
+    const [openForm, setOpenForm] = useState(false);
+    const [selectedProject, setSelectedProject] = useState(null);
+    const [prefilledData, setPrefilledData] = useState({});
     const fetchData = async () => {
         if (fetchOnce.current) return;
         try{
@@ -133,6 +141,43 @@ const ProjectReviewGrid = ({setSelectedForm}) => {
             console.log("Error occurred while fetching project data", error.message);
         }
     };
+    //added isrc revi
+const handleOpenForm = async (proj) => {
+  setSelectedProject(proj);
+ setPrefilledData({});
+  setLoadingForm(true);   // ✅ start loading
+  setOpenForm(true);
+  try {
+    const res = await axiosInstance.get("/api/isrc/reviewerform", {
+      params: { project_ref: proj.project_ref }
+    });
+
+    console.log("Prefill:", res.data); // debug
+
+    setPrefilledData(res.data || {});
+  } catch (error) {
+    console.log("Error fetching form");
+  }
+
+  setLoadingForm(false);
+};
+
+const handleReviewerSubmit = async (data) => {
+  try {
+    const payload = {
+      ...data,
+      project_ref: selectedProject?.project_ref
+    };
+
+    await axiosInstance.post("/api/isrc/reviewer_form", payload);
+    alert("Form updated successfully");
+    setOpenForm(false);
+
+  } catch (error) {
+    alert("Failed to submit form");
+    console.log(error);
+  }
+};
 
     return (
         <Box>
@@ -144,6 +189,7 @@ const ProjectReviewGrid = ({setSelectedForm}) => {
                 <Grid item size={2}><Typography>Reviewer Comments</Typography></Grid>
                 <Grid item size={1}><Typography>Reviewer Staus</Typography></Grid>
                 <Grid item size={1}><Typography>Comments</Typography></Grid>
+                 <Grid item size={1}><Typography>Form</Typography></Grid>
                 <Grid item size={1}><Typography>View</Typography></Grid>
             </Grid>
             {projectsData.map((proj, idx) => (
@@ -157,6 +203,12 @@ const ProjectReviewGrid = ({setSelectedForm}) => {
                         </IconButton>
                     </Grid>
                     <Grid item size={1}><Typography>{proj.status}</Typography></Grid>
+                    {/* //added */}
+                          <Grid item size={1}>
+  <IconButton onClick={() => handleOpenForm(proj)}>
+     <EditNoteIcon color="primary" />
+  </IconButton>
+</Grid>
                     <Grid item size={1}>
                         <IconButton onClick = {() => handleComment(proj)}>
                             <CommentIcon sx={{ color: "rebeccapurple" }} />
@@ -215,7 +267,18 @@ const ProjectReviewGrid = ({setSelectedForm}) => {
                     funding_FormData : projectView?.fundingDetails
                 }}/>
             )}
-
+            {loadingForm ? (
+  <Typography>Loading form...</Typography>
+) : (
+<ISRC_ReviewerReport
+  open={openForm}
+  onClose={() => setOpenForm(false)}
+  onSubmit={handleReviewerSubmit}
+  projectData={selectedProject}
+  prefilledData={prefilledData}
+ role="isrc_chair"
+/>
+)}
             {/* Versions Dialog box */}
             <Dialog open={isVersionDialogOpen} onClose={closePdfVersionDialog} maxWidth="md" fullWidth>
                 <DialogTitle> PDF Versions for Project 

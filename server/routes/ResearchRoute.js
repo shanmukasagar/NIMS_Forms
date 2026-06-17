@@ -1,6 +1,7 @@
+
 const express = require('express');
 const router = express.Router();
-const {verifyToken} = require("../config/VerifyToken");
+const {verifyToken, authorizeRoles} = require("../config/VerifyToken");
 const {connectToMongo, getDB} = require("../models/db");
 
 const multer = require('multer');
@@ -25,24 +26,25 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage });
+const investigatorRoles = ["Principal Investigator", "Co-Investigator", "Principal/CoInvestigator", "Admin", "Super Admin"];
 
-router.post("/administrativee_details", verifyToken, administartion);
-router.post("/investigatorss",verifyToken, submitInvestigators);
-router.post("/funding_budgett_and_details", verifyToken, fundingBudget);
-router.post("/overvieww_research",verifyToken,overviewResearch);
-router.post("/participantt_related_information",verifyToken,participantRelatedInformation);
-router.post("/benefits_and_risk",verifyToken,benefitsAndRisk);
-router.post("/payment_compensation",verifyToken, paymentCompensation);
-router.post("/additional_information",verifyToken,additionalInformation);
-router.post("/storage_and_confidentiality",verifyToken,storageAndConfidentiality);
-router.post("/administrative_requirements", verifyToken, upload.any(), administrativeRequirements);
-router.post("/declaration",verifyToken,declaration);
-router.post("/expedited_review",verifyToken, expeditedReview);
-router.post("/requesting_waiver", verifyToken,requestingWaiver);
-router.post("/informedd_consent",verifyToken, informedConsent);
-router.get("/waiverconsent/type",verifyToken, checkConsentType);
+router.post("/administrativee_details", verifyToken, authorizeRoles(...investigatorRoles), administartion);
+router.post("/investigatorss", verifyToken, authorizeRoles(...investigatorRoles), submitInvestigators);
+router.post("/funding_budgett_and_details", verifyToken, authorizeRoles(...investigatorRoles), fundingBudget);
+router.post("/overvieww_research", verifyToken, authorizeRoles(...investigatorRoles), overviewResearch);
+router.post("/participantt_related_information", verifyToken, authorizeRoles(...investigatorRoles), participantRelatedInformation);
+router.post("/benefits_and_risk", verifyToken, authorizeRoles(...investigatorRoles), benefitsAndRisk);
+router.post("/payment_compensation", verifyToken, authorizeRoles(...investigatorRoles), paymentCompensation);
+router.post("/additional_information", verifyToken, authorizeRoles(...investigatorRoles), additionalInformation);
+router.post("/storage_and_confidentiality", verifyToken, authorizeRoles(...investigatorRoles), storageAndConfidentiality);
+router.post("/administrative_requirements", verifyToken, authorizeRoles(...investigatorRoles), upload.any(), administrativeRequirements);
+router.post("/declaration", verifyToken, authorizeRoles(...investigatorRoles), declaration);
+router.post("/expedited_review", verifyToken, authorizeRoles(...investigatorRoles), expeditedReview);
+router.post("/requesting_waiver", verifyToken, authorizeRoles(...investigatorRoles), requestingWaiver);
+router.post("/informedd_consent", verifyToken, authorizeRoles(...investigatorRoles), informedConsent);
+router.get("/waiverconsent/type", verifyToken, authorizeRoles(...investigatorRoles), checkConsentType);
 
-router.post("/upload", verifyToken , upload.single('image'), async(req,res) => {
+router.post("/upload", verifyToken, authorizeRoles(...investigatorRoles), upload.single('image'), async(req,res) => {
     try{
         if(!req.file) {
             return res.status(400).json("Image upload failed");
@@ -62,7 +64,7 @@ router.post("/upload", verifyToken , upload.single('image'), async(req,res) => {
     }
 });
 
-router.post("/upload1", verifyToken, upload.single("image"), async (req, res) => {
+router.post("/upload1", verifyToken, authorizeRoles(...investigatorRoles), upload.single("image"), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json("Image upload failed");
@@ -84,7 +86,7 @@ router.post("/upload1", verifyToken, upload.single("image"), async (req, res) =>
     }
 });
   
-router.post("/upload2", verifyToken,upload.single("image"), async (req, res) => {
+router.post("/upload2", verifyToken, authorizeRoles(...investigatorRoles), upload.single("image"), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json("Image upload failed");
@@ -106,7 +108,7 @@ router.post("/upload2", verifyToken,upload.single("image"), async (req, res) => 
 });
   
 
-router.post("/upload-declaration",verifyToken, upload.array("images"), async (req, res) => {
+router.post("/upload-declaration", verifyToken, authorizeRoles(...investigatorRoles), upload.array("images"), async (req, res) => {
     try {
       if (!req.files || req.files.length === 0) {
         return res.status(400).json("Image upload failed");
@@ -128,5 +130,4 @@ router.post("/upload-declaration",verifyToken, upload.array("images"), async (re
     }
   });
   
-
 module.exports = router;

@@ -16,6 +16,8 @@ import {useProject} from "../../../components/ResearchContext";
 import { List, ListItem, Link } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import InfoIcon from '@mui/icons-material/Info';
+import ISRC_ReviewerReport from '../../ISRC/ISRC_ReviewerReport';
+import EditNoteIcon from '@mui/icons-material/EditNote';
 
 const Dashboard = ({user, setSelectedForm}) => {
     const [projectsData, setProjectsData] = useState([]);
@@ -39,6 +41,10 @@ const Dashboard = ({user, setSelectedForm}) => {
 
     const [isVersionDialogOpen, setIsVersionDialogOpen] = useState(false);
     const [selectedProjectForVersions, setSelectedProjectForVersions] = useState(null);
+
+    //added for preview report to see
+    const [openForm, setOpenForm] = useState(false);
+    const [prefilledData, setPrefilledData] = useState({});
 
     const navigate = useNavigate();
     const fetchOnce = useRef(false);
@@ -290,7 +296,27 @@ const Dashboard = ({user, setSelectedForm}) => {
                 return 'orange';
         }
     };
+//added for reviewer report view by clicking view icon only when ISRC chair has approved the project
+   const handleViewForm = async (item) => {
+     if (item.status !== "approved") {
+      alert("ISRC Chair has not approved this review yet");
+      return;
+    }
 
+    setSelectedProject(item);
+    setPrefilledData({});
+    setOpenForm(true);
+
+    try {
+     const res = await axiosInstance.get("/api/isrc/reviewerform", {
+       params: { project_ref: item.project_ref }
+     });
+
+     setPrefilledData(res.data || {});
+     } catch (error) {
+     console.log("Error fetching form");
+    }
+  };
 
     return (
         <React.Fragment>
@@ -301,19 +327,20 @@ const Dashboard = ({user, setSelectedForm}) => {
                 </Box>
                 <Box>
                     <Grid container spacing={3} style={{ backgroundColor: '#4b1d77', color: 'white', padding: "15px", borderRadius: "5px 5px 0px 0px" }}>
-                        <Grid item size={4}><Typography sx={{ fontSize: "18px" }}>Study Title</Typography></Grid>
+                        <Grid item size={3}><Typography sx={{ fontSize: "18px" }}>Study Title</Typography></Grid>
                         <Grid item size={2}><Typography sx={{ fontSize: "18px" }}>Change Log</Typography></Grid>
                         <Grid item size={2}><Typography sx={{ fontSize: "18px" }}>Submission Date</Typography></Grid>
                         {/* <Grid item size={1}><Typography sx={{ fontSize: "18px" }}>Status</Typography></Grid> */}
                         <Grid item size={1}><Typography sx={{ fontSize: "18px" }}>View</Typography></Grid>
                         <Grid item size={1}><Typography sx={{ fontSize: "18px" }}>Comments</Typography></Grid>
+                        <Grid item size={1}><Typography sx={{ fontSize: "18px" }}>Form</Typography></Grid>
                         <Grid item size={1}><Typography sx={{ fontSize: "18px" }}>Status</Typography></Grid>
                         <Grid item size={1}><Typography sx={{ fontSize: "18px" }}>Edit</Typography></Grid>
                     </Grid>
                     <Grid container spacing={3} style={{ backgroundColor: 'white', color: '#4b1d77', padding: "15px", borderRadius: "5px 5px 0px 0px" }}>
                         {projectsData.length > 0 ? projectsData.map((item, index) => (
                             <React.Fragment key = {index}>
-                                <Grid item size={4}><Typography sx={{ fontSize: "18px" }}>{item.project_title}</Typography></Grid>
+                                <Grid item size={3}><Typography sx={{ fontSize: "18px" }}>{item.project_title}</Typography></Grid>
                                 <Grid item size={2}>
                                     <Comment sx={{ fontSize: 24, cursor: "pointer" }}  onClick={() => handlePIComments(item)}/>
                                 </Grid>
@@ -329,6 +356,12 @@ const Dashboard = ({user, setSelectedForm}) => {
                                 <Grid item size={1}>
                                     <Comment sx={{ fontSize: 24, cursor: "pointer" }}  onClick={() => handleOpenComment(item)}/>
                                 </Grid>
+                                  {/* //added */}
+                                 <Grid item xs={1}>
+                                    <IconButton onClick={() => handleViewForm(item)}>
+                                        <EditNoteIcon color="primary" />
+                                   </IconButton>
+                               </Grid>
                                 <Grid item size={1}>
                                     <InfoIcon sx={{ fontSize: 24, cursor: "pointer" }}  onClick={() => handleOpenStatus(item)}/>
                                 </Grid>
@@ -411,6 +444,12 @@ const Dashboard = ({user, setSelectedForm}) => {
                     funding_FormData : projectView?.fundingDetails
                 }}/>
             )}
+             <ISRC_ReviewerReport
+               open={openForm}
+               onClose={() => setOpenForm(false)}
+               prefilledData={prefilledData}
+               projectData={selectedProject}
+             />
             <Dialog open={openChangesComments} onClose={() => setOpenChangescomments(false)} maxWidth="md" fullWidth>
                 <DialogTitle>Project Changes</DialogTitle>
                 <DialogContent>

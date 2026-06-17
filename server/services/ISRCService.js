@@ -99,41 +99,56 @@ const assignReviewers = async (data) => {
         throw error;
     }
 }
-
-//Get projects data
+//Get projects data added 102 to 157
 const getReviewedProjectsService = async (type) => { 
     try{
-        await connectToMongo(); //connect to database
+        await connectToMongo(); 
         const ProjectReviewCollection = getDB().collection("Reviewers");
         let filteredObj = {type : type};
         const projectsData = await ProjectReviewCollection.aggregate([
-            {
-                $match: filteredObj // your filter condition
-            },
-            {
-                $sort: { created_at: -1 }
-            },
-            {
-                $lookup: {
-                from: "PDF_Versions",                    // Name of the other collection
-                localField: "project_ref",              // Field in ProjectReviewCollection
-                foreignField: "project_ref",            // Field in pdf_version
-                as: "pdf_info"                          // Output array field
-                }
-            },
-            {
-                $addFields: {
-                project_pdf_versions: { $arrayElemAt: ["$pdf_info.project_pdf", 0] }
-                }
-            },
-            {
-                $project: {
-                    pdf_info: 0 // optional: remove the temporary joined array
-                }
-            }
-            ]).toArray();
-
-        return projectsData;
+    {
+        $match: { type: type }
+    },
+    {
+        $sort: { created_at: -1 }
+    },
+    {
+        $lookup: {
+            from: "PDF_Versions",
+            localField: "project_ref",
+            foreignField: "project_ref",
+            as: "pdf_info"
+        }
+    },
+    {
+        $lookup: {
+            from: "Projects",
+            localField: "project_ref",
+            foreignField: "project_ref",
+            as: "project_data"
+        }
+    },
+    {
+        $addFields: 
+        {
+            project_pdf_versions: { $arrayElemAt: ["$pdf_info.project_pdf", 0]},
+            // Reviewer → already exists
+            comments: "$comments",
+            // Secretary → from Projects
+            isrc_secretary_comments: { $arrayElemAt: ["$project_data.isrc_secretary_comments", 0]},
+            // Chair → optional
+            isrc_inv_comments: { $arrayElemAt: ["$project_data.isrc_inv_comments", 0]},
+        }
+    },
+    {
+        $project: {
+            pdf_info: 0,
+            project_data: 0
+        }
+     }
+   ]).toArray();
+      
+    return projectsData;
     }
     catch(error) {
         console.log("Error occured while fetching isrc reviewer projects");
@@ -147,6 +162,19 @@ const chairMemberComments = async (data) => {
         await connectToMongo(); //connect to database
         const projectsCollection = getDB().collection("Projects");
         let result;
+
+             //at 20   151 to 161  ISRC SECRETARY (ADD THIS BLOCK)
+        if (data.type === "isrc_secretary") {
+            result = await projectsCollection.updateOne(
+                { project_ref: data.project_ref },
+                {
+                    $set: {
+                        isrc_secretary_comments: data.comments
+                    }
+                }
+            );
+        }
+
         if(data.type === "isrc") {
             result = await projectsCollection.updateOne( { project_ref: data.project_ref },
                 { $set: { isrc_inv_comments: data.comments, status : data.status ,
@@ -181,4 +209,40 @@ const chairMemberComments = async (data) => {
     }
 }
 
-module.exports = {reviewerComments, assignReviewers, getReviewedProjectsService, chairMemberComments}
+// added review form
+
+const saveIsrcFormService = async (project_ref, sections) => {
+  const query = `
+    INSERT INTO isrc_review_form (project_ref, sections)
+    VALUES ($1, $2)
+    ON CONFLICT (project_ref)
+    DO UPDATE SET
+      sections = EXCLUDED.sections,
+      updated_at = CURRENT_TIMESTAMP
+    RETURNING *;
+  `;
+
+  const values = [project_ref, sections];
+
+  const result = await pool.query(query, values);
+
+  return result.rows[0];
+};
+
+// GET
+const getIsrcFormService = async (project_ref) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM isrc_review_form WHERE project_ref = $1",
+      [project_ref]
+    );
+
+    return result.rows[0] || null;
+
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+module.exports = {reviewerComments, assignReviewers, getReviewedProjectsService, chairMemberComments, saveIsrcFormService, getIsrcFormService}

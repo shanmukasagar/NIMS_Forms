@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { pool } = require("../models/db");
-const { verifyToken } = require("../config/VerifyToken");
+const { verifyToken ,authorizeRoles} = require("../config/VerifyToken");
 
 const VALID_TABLES = {
   administrativee_details: "administrativee_details",
@@ -82,7 +82,7 @@ const convertToFrontendKeys = (row, table) => {
 };
 
 // GET /admin route
-router.get("/admin", verifyToken, async (req, res) => {
+router.get("/admin", verifyToken, authorizeRoles("Admin", "Super Admin"), async (req, res) => {
   const { form_type, formId } = req.query;
   const email = req.user?.email;
 

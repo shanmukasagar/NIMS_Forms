@@ -88,11 +88,25 @@ const AuthForm = ({selectedRole, setSelectedRole}) => {
                 }
                 
                 navigate('/basic/administrative');
-            } catch (err) {
-                setError(err.response?.data || 'Login failed');
-            }
-        }
-    };
+            } 
+            // catch (err) {
+            //     setError(err.response?.data || 'Login failed');
+            // }
+            catch (err) {
+
+    if (err.response?.status === 429) {
+        setError(err.response.data.error);
+        return;
+    }
+
+    setError(
+        err.response?.data?.error ||
+        err.response?.data ||
+        "Login failed"
+    );
+}
+
+    }};
 
     const inputProps = { endAdornment: (
         <InputAdornment position="end">

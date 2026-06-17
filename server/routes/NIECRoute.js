@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const {verifyToken} = require("../config/VerifyToken");
+const {verifyToken,authorizeRoles} = require("../config/VerifyToken");
 const multer = require("multer");
 const path = require('path');
 
@@ -24,8 +24,8 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage });
 
 
-router.post('/forms', verifyToken, upload.any(), NIECFormController);
-router.get('/formsData', verifyToken, getNIECFormData);
+router.post('/forms', verifyToken,authorizeRoles("NIMS IEC committee- member", "NIMS IEC CommitteeMember-secretary", "NIMS IEC Committee - Chairman"), upload.any(), NIECFormController);
+router.get('/formsData', verifyToken,authorizeRoles("NIMS IEC committee- member", "NIMS IEC CommitteeMember-secretary", "NIMS IEC Committee - Chairman"), getNIECFormData);
 
 module.exports = router;
 

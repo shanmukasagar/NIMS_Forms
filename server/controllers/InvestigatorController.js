@@ -26,15 +26,70 @@ const downloadApprovalPdfController = async (req, res) => {
   }
 };
 
-
-
 //Get all projects
 const getProjectsController = async (req, res) => {
-    try{
+
+    try {
         const email = req.user.email;
         const type = req.query.type;
-        const role = req.query.role;
-        const result = await getProjectsService(email, type, role);
+        const role = req.user.selectedRole; // TAKE ROLE FROM TOKEN
+        
+        // PRINCIPAL INVESTIGATOR SECURITY
+        if (
+            role === "Principal/CoInvestigator" &&
+            type !== "investigators"
+        ) {
+
+            return res.status(403).json({
+                error: "Access Denied"
+            });
+        }
+        // ADMIN SECURITY
+        // if (
+        //     role === "Admin" &&
+        //     type !== "admin"
+        // ) {
+        //     return res.status(403).json({
+        //         error: "Access Denied"
+        //     });
+        // }
+
+if (
+    role === "Admin"
+    &&
+    (
+        type !== "admin" &&
+        type !== "isrc_member" &&
+        type !== "niec_member" &&
+        type !== "pbac_member"
+    )
+) {
+    return res.status(403).json({
+        error: "Access Denied"
+    });
+}
+        // ISRC SECRETARY SECURITY
+        if (
+            role === "ISRC Member Secretary" &&
+            type !== "isrc_secretary"
+        ) {
+            return res.status(403).json({
+                error: "Access Denied"
+            });
+        }
+        // ISRC MEMBER SECURITY
+
+        if (
+            role === "ISRC Committee Member" &&
+            type !== "isrc_member"
+        ) {
+
+            return res.status(403).json({
+                error: "Access Denied"
+            });
+        }
+        const result = await getProjectsService(
+            email, type, role);
         res.status(200).json(result);
     }
     catch(error) {
@@ -43,15 +98,19 @@ const getProjectsController = async (req, res) => {
     }
 }
 
-//Get overall project data
 const getOverallProjectController = async (req, res) => {
-    try{
+    try {
         const { project_ref } = req.query;
-        const result = await getClinicalProjectData(project_ref);
+        const userEmail = req.user.email;
+        const userRole = req.user.selectedRole;
+        const result = await getClinicalProjectData(
+            project_ref, userEmail,userRole
+        );
+
         res.status(200).json(result);
     }
     catch(error) {
-        console.log("Error occured while fetching project data");
+        console.log(error);
         res.status(500).json("Internal server error");
     }
 }
