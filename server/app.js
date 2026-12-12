@@ -46,8 +46,10 @@ app.use((req, res, next) => {
 
 // Middleware
 app.use(cookieParser());
-const allowedOrigins = ['http://localhost', 'http://localhost:3000', 'http://172.26.0.50', 
+const allowedOrigins = ['http://localhost', 'http://localhost:3000', 'http://172.26.0.50',
   'http://172.26.0.50:3000', 'http://172.26.0.50:4000' ];
+// const allowedOrigins = ['http://localhost', 'http://localhost:3000', 'http://172.26.0.50',
+//   'http://172.26.0.50:3000', 'http://172.26.0.50:4000' , 'http://10.10.175.59', 'http://10.10.175.57', 'http://10.10.175.58',];
 
 app.use(cors({
   origin: function (origin, callback) {
